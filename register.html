@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ثبت‌نام اینترنتی | Lingua</title>
+
+    <link rel="stylesheet" href="CSS/design-system.css" />
+    <link rel="stylesheet" href="CSS/style.css" />
+    <link rel="stylesheet" href="CSS/register.css" />
+  </head>
+
+  <body>
+    <main class="registration-page">
+      <div class="registration-container">
+        <header class="registration-header">
+          <a href="index.html" class="registration-logo">Lingua</a>
+          <h1>ثبت‌نام اینترنتی</h1>
+          <p>
+            برای شروع مسیر یادگیری زبان، فرم زیر را با اطلاعات صحیح تکمیل کنید.
+          </p>
+        </header>
+
+        <form id="registrationForm" class="registration-form">
+          <section class="form-section">
+            <h2>اطلاعات هویتی</h2>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="firstName">نام *</label>
+                <input type="text" id="firstName" required />
+              </div>
+
+              <div class="form-group">
+                <label for="lastName">نام خانوادگی *</label>
+                <input type="text" id="lastName" required />
+              </div>
+
+              <div class="form-group">
+                <label for="fatherName">نام پدر *</label>
+                <input type="text" id="fatherName" required />
+              </div>
+
+              <div class="form-group">
+                <label for="nationalId">کد ملی *</label>
+                <input type="text" id="nationalId" maxlength="10" required />
+              </div>
+
+              <div class="form-group">
+                <label for="idNumber">شماره شناسنامه</label>
+                <input type="text" id="idNumber" />
+              </div>
+
+              <div class="form-group">
+                <label for="birthPlace">محل تولد</label>
+                <input type="text" id="birthPlace" />
+              </div>
+
+              <div class="form-group">
+                <label for="birthDate">تاریخ تولد *</label>
+                <input
+                  type="text"
+                  id="birthDate"
+                  placeholder="مثلاً ۱۳۸۴/۰۵/۱۲"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="fieldOfStudy">رشته تحصیلی</label>
+                <input type="text" id="fieldOfStudy" />
+              </div>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <h2>اطلاعات تماس</h2>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="phone">شماره موبایل *</label>
+                <input
+                  type="tel"
+                  id="phone"
+                  maxlength="11"
+                  placeholder="09123456789"
+                  required
+                />
+              </div>
+
+              <div class="form-group full-width">
+                <label for="address">آدرس محل سکونت *</label>
+                <textarea id="address" rows="3" required></textarea>
+              </div>
+            </div>
+          </section>
+
+          <div class="registration-notice">
+            <strong>توجه:</strong>
+            پس از ثبت فرم، اطلاعات شما توسط واحد پذیرش بررسی می‌شود. در صورت
+            تأیید، اطلاعات ورود به پنل زبان‌آموز در اختیار شما قرار می‌گیرد.
+          </div>
+
+          <div id="registrationMessage" class="registration-message"></div>
+
+          <button type="submit" id="registrationSubmitBtn">ثبت درخواست</button>
+
+          <p class="registration-login">
+            قبلاً ثبت‌نام کرده‌اید؟
+            <a href="login.html">ورود به حساب کاربری</a>
+          </p>
+        </form>
+      </div>
+    </main>
+
+    <script src="JS/validators.js"></script>
+    <script src="JS/register.js"></script>
+  </body>
+</html>

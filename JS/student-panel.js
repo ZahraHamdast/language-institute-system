@@ -719,6 +719,9 @@ function setupNavigation() {
     });
   }
 
+  // دسترسی به تابع نمایش سکشن از سایر فایل‌های JS
+  window.showStudentSection = showSection;
+
   links.forEach((link) => {
     link.addEventListener("click", function (event) {
       const href = this.getAttribute("href");

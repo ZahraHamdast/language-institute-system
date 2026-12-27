@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="fa" dir="rtl">
   <head>
@@ -21,12 +22,12 @@
 
         <div class="student-profile">
           <div class="profile-avatar">ز</div>
-
           <div>
             <strong id="sidebarStudentName">زبان‌آموز</strong>
             <span>پنل زبان‌آموز</span>
           </div>
         </div>
+
         <nav class="student-nav">
           <a href="#overview" class="active">▦ داشبورد</a>
           <a href="#profile">♙ اطلاعات شخصی</a>
@@ -38,11 +39,14 @@
           <a href="#finance">▤ امور مالی</a>
         </nav>
 
-        <button class="student-logout" id="studentLogout">خروج از حساب</button>
+        <button class="student-logout" id="studentLogout">
+          خروج از حساب
+        </button>
       </aside>
 
       <!-- Main Content -->
       <main class="student-main">
+
         <!-- Topbar -->
         <header class="student-topbar">
           <div>
@@ -55,6 +59,7 @@
 
         <!-- Overview -->
         <section id="overview" class="student-section">
+
           <div class="welcome-card">
             <div>
               <span>خوش آمدید!</span>
@@ -93,10 +98,37 @@
               <strong id="dashboardTotalDebt">۰ تومان</strong>
             </div>
           </div>
+
           <div class="student-panel" id="dashboardFinanceMessage">
             <p>وضعیت مالی شما هنوز مشخص نشده است.</p>
           </div>
+
+          <!-- Online Placement Dashboard Card -->
+          <div class="student-panel dashboard-placement-card">
+            <div>
+              <h3>تعیین سطح آنلاین</h3>
+
+              <p>
+                برای مشخص‌شدن سطح زبان خود، در آزمون تعیین سطح آنلاین
+                شرکت کنید. نتیجه آزمون پس از بررسی مدیر آموزشی ثبت خواهد شد.
+              </p>
+
+              <strong id="dashboardPlacementStatus">
+                وضعیت: شرکت نکرده‌اید
+              </strong>
+            </div>
+
+            <button
+              type="button"
+              class="btn btn-primary"
+              id="dashboardPlacementBtn"
+            >
+              شروع آزمون تعیین سطح
+            </button>
+          </div>
+
         </section>
+
         <!-- Profile -->
         <section id="profile" class="student-section">
           <div class="student-section-heading">
@@ -216,6 +248,7 @@
                     <th>وضعیت</th>
                   </tr>
                 </thead>
+
                 <tbody id="myAttendanceTable">
                   <tr>
                     <td colspan="3" class="empty-message">
@@ -245,6 +278,58 @@
               <strong id="pendingGradeCount">۰</strong>
             </div>
           </div>
+          
+<!-- Grade Appeal -->
+<div class="student-panel grade-appeal-panel">
+  <h3>اعتراض به نمره</h3>
+  <p>اگر نسبت به نمره ثبت‌شده خود اعتراض دارید، درخواستتان را ثبت کنید.</p>
+
+  <form id="gradeAppealForm">
+    <div class="form-group">
+      <label for="appealGrade">انتخاب درس و نمره</label>
+      <select id="appealGrade" required>
+        <option value="">انتخاب کنید</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="appealDescription">توضیحات اعتراض</label>
+      <textarea
+        id="appealDescription"
+        rows="4"
+        placeholder="دلیل اعتراض خود را بنویسید..."
+        required
+      ></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+      ثبت اعتراض
+    </button>
+
+    <p id="gradeAppealMessage"></p>
+  </form>
+</div>
+
+<div class="student-panel">
+  <h3>پیگیری اعتراض‌های من</h3>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>درس</th>
+          <th>توضیحات</th>
+          <th>وضعیت</th>
+          <th>پاسخ</th>
+        </tr>
+      </thead>
+      <tbody id="myGradeAppealsTable">
+        <tr>
+          <td colspan="4">هنوز اعتراضی ثبت نشده است.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
 
           <div class="student-panel">
             <div class="table-wrapper">
@@ -321,7 +406,53 @@
               </table>
             </div>
           </div>
+          <!-- Student Payment -->
+<div class="student-panel student-payment-panel">
+  <h3>ثبت پرداخت شهریه</h3>
+  <p>برای ثبت پرداخت آزمایشی، شهریه موردنظر و مبلغ پرداختی را انتخاب کنید.</p>
 
+  <form id="studentPaymentForm">
+    <div class="form-group">
+      <label for="studentPaymentTuition">انتخاب شهریه</label>
+      <select id="studentPaymentTuition" required>
+        <option value="">انتخاب کنید</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="studentPaymentAmount">مبلغ پرداخت (تومان)</label>
+      <input
+        type="text"
+        id="studentPaymentAmount"
+        inputmode="numeric"
+        placeholder="مبلغ را وارد کنید"
+        required
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="studentPaymentMethod">روش پرداخت</label>
+      <select id="studentPaymentMethod" required>
+        <option value="پرداخت آزمایشی">پرداخت آزمایشی</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="studentPaymentDescription">توضیحات</label>
+      <textarea
+        id="studentPaymentDescription"
+        rows="3"
+        placeholder="توضیحات (اختیاری)"
+      ></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+      ثبت پرداخت
+    </button>
+
+    <p id="studentPaymentMessage"></p>
+  </form>
+</div>
           <div class="student-panel">
             <h3>سوابق پرداخت من</h3>
 
@@ -359,10 +490,67 @@
             <p class="empty-message">اطلاعیه‌ای وجود ندارد.</p>
           </div>
         </section>
+
+        <!-- Online Placement Test -->
+        <section id="placement" class="student-section">
+
+          <div class="section-header">
+            <h2>تعیین سطح آنلاین</h2>
+            <p>
+              برای مشخص‌شدن سطح فعلی زبان خود، در آزمون تعیین سطح شرکت کنید.
+            </p>
+          </div>
+
+          <div class="student-card placement-card">
+
+            <div class="placement-status">
+              <span>وضعیت آزمون:</span>
+              <strong id="studentPlacementStatus">
+                شرکت نکرده‌اید
+              </strong>
+            </div>
+
+            <p id="studentPlacementDescription">
+              آزمون شامل سؤالات واژگان، گرامر و درک مطلب است.
+              پس از ارسال پاسخ‌ها، نتیجه برای بررسی مدیر آموزشی ثبت می‌شود.
+            </p>
+
+            <button
+              type="button"
+              id="startPlacementBtn"
+              class="btn btn-primary"
+            >
+              شروع آزمون تعیین سطح
+            </button>
+
+            <div id="studentPlacementTest" class="placement-test" hidden>
+              <div id="placementQuestions"></div>
+
+              <button
+                type="button"
+                id="submitPlacementBtn"
+                class="btn btn-primary"
+              >
+                ثبت و ارسال پاسخ‌ها
+              </button>
+            </div>
+
+            <div id="studentPlacementResult" hidden>
+              <h3>نتیجه آزمون</h3>
+              <p id="studentPlacementResultText"></p>
+            </div>
+
+          </div>
+        </section>
+
       </main>
     </div>
+
     <script src="JS/demo-data.js"></script>
     <script src="JS/student-access.js"></script>
     <script src="JS/student-panel.js"></script>
+    <script src="JS/student-placement.js"></script>
+    <script src="JS/grade-appeals.js"></script>
+    <script src="JS/student-payment.js"></script>
   </body>
 </html>

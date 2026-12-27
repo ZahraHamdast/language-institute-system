@@ -1,0 +1,249 @@
+/* =====================================
+   LINGUA - PLACEMENT PAGE
+===================================== */
+
+.online-review-panel,
+.online-review-panel * {
+  box-sizing: border-box;
+}
+
+.online-review-panel {
+  direction: rtl;
+  width: 100%;
+  padding: 28px;
+  margin: 12px 0;
+  background: #fafafa;
+  border: 1px solid #e8e8e8;
+  border-radius: 16px;
+  text-align: right;
+  overflow: hidden;
+}
+
+.online-review-panel h3 {
+  margin: 0 0 16px;
+  color: #222;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.online-review-panel > p {
+  margin: 8px 0 22px;
+  color: #666;
+  font-size: 14px;
+  line-height: 2;
+}
+
+.online-review-panel hr {
+  border: 0;
+  border-top: 1px solid #e5e5e5;
+  margin: 28px 0;
+}
+
+/* QUESTIONS */
+
+.online-review-questions {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  margin: 20px 0;
+}
+
+.online-review-question {
+  width: 100%;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #e9e9e9;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: right;
+  line-height: 2;
+}
+
+.online-review-question strong {
+  display: block;
+  width: 100%;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eee;
+  color: #333;
+  font-size: 14px;
+}
+
+.online-review-question p {
+  display: block;
+  width: 100%;
+  margin: 0;
+  color: #555;
+  font-size: 14px;
+  line-height: 2;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.online-review-question p:nth-of-type(1) {
+  color: #222;
+  font-weight: 500;
+}
+
+.online-review-question p:nth-of-type(2),
+.online-review-question p:nth-of-type(3) {
+  padding: 9px 12px;
+  background: #f7f7f7;
+  border-radius: 8px;
+}
+
+.online-review-question .review-answer-correct,
+.online-review-question .review-answer-wrong {
+  display: inline-block;
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.online-review-question .review-answer-correct {
+  color: #16834a;
+  background: #e9f7ef;
+}
+
+.online-review-question .review-answer-wrong {
+  color: #c62828;
+  background: #fff0f0;
+}
+
+/* REVIEW FORM */
+
+.online-review-panel > label {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+  width: 100%;
+  margin: 18px 0;
+  color: #333;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.8;
+}
+
+.online-review-panel input,
+.online-review-panel select,
+.online-review-panel textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid #dedede;
+  border-radius: 9px;
+  outline: none;
+  background: #fff;
+  color: #333;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.8;
+  text-align: right;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.online-review-panel input,
+.online-review-panel select {
+  min-height: 46px;
+}
+
+.online-review-panel textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.online-review-panel input:focus,
+.online-review-panel select:focus,
+.online-review-panel textarea:focus {
+  border-color: #d00024;
+  box-shadow: 0 0 0 3px rgba(208, 0, 36, 0.08);
+}
+
+/* ACTION BUTTONS */
+
+.online-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 24px;
+}
+
+.online-review-actions button {
+  min-height: 44px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.online-review-actions .btn-primary {
+  background: #d00024;
+  color: #fff;
+}
+
+.online-review-actions .btn-primary:hover {
+  background: #ad001e;
+}
+
+.online-review-actions .btn-secondary {
+  background: #ededed;
+  color: #444;
+}
+
+.online-review-actions .btn-secondary:hover {
+  background: #dedede;
+}
+
+/* ONLINE ATTEMPTS TABLE */
+
+#onlineAttemptsSection .table-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+#onlineAttemptsTable td {
+  vertical-align: middle;
+}
+
+#onlineAttemptsTable .online-review-row > td {
+  padding: 12px;
+  background: #f7f7f7;
+  white-space: normal;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 700px) {
+  .online-review-panel {
+    padding: 16px;
+  }
+
+  .online-review-question {
+    padding: 15px;
+  }
+
+  .online-review-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .online-review-actions button {
+    width: 100%;
+  }
+}

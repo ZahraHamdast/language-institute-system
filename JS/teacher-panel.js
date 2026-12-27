@@ -1066,6 +1066,11 @@ function setupTeacherLogout() {
 // -------------------------------------
 
 function setupTeacherEvents() {
+  byId("teacherAppealsContainer")?.addEventListener(
+    "submit",
+    saveTeacherAppealResponse,
+  );
+
   byId("attendanceClass")?.addEventListener("change", renderAttendanceStudents);
 
   byId("attendanceDate")?.addEventListener("change", renderAttendanceStudents);
@@ -1086,7 +1091,150 @@ function setupTeacherEvents() {
     byId(id)?.addEventListener("input", calculateGradeAverage);
   });
 }
+// -------------------------------------
+// 22.5 Teacher Grade Appeals
+// -------------------------------------
 
+function renderTeacherAppeals() {
+  const container = byId("teacherAppealsContainer");
+  if (!container) return;
+
+  const appeals = getStorageData("gradeAppeals");
+  grades = getStorageData("grades");
+  myCourses = getMyCourses();
+
+  const myCourseIds = myCourses.map((course) => String(course.id));
+
+  const teacherAppeals = appeals
+    .map((appeal) => {
+      const grade = grades.find(
+        (item) => String(item.id) === String(appeal.gradeId),
+      );
+
+      const courseId = grade?.courseId ?? appeal.courseId;
+
+      return {
+        ...appeal,
+        courseId,
+        grade,
+      };
+    })
+    .filter((appeal) => myCourseIds.includes(String(appeal.courseId)))
+    .sort((a, b) =>
+      String(b.createdAt || "").localeCompare(String(a.createdAt || "")),
+    );
+
+  if (!teacherAppeals.length) {
+    container.innerHTML = emptyRow(
+      "اعتراضی برای کلاس‌های شما ثبت نشده است.",
+      1,
+    );
+    return;
+  }
+
+  container.innerHTML = teacherAppeals
+    .map((appeal) => {
+      const answered = Boolean(appeal.response);
+
+      return `
+        <div class="teacher-notice teacher-appeal-card">
+          <strong>${escapeHTML(appeal.studentName || "زبان‌آموز")}</strong>
+
+          <p>کلاس: ${escapeHTML(appeal.courseName || appeal.grade?.courseName || "-")}</p>
+
+          <p>شماره پرونده: ${escapeHTML(appeal.fileNumber || "-")}</p>
+
+          <p>توضیح اعتراض:</p>
+          <p>${escapeHTML(appeal.description || "توضیحی ثبت نشده است.")}</p>
+
+          <small>تاریخ ثبت: ${escapeHTML(formatDate(appeal.createdAt))}</small>
+
+          <p>
+            وضعیت:
+            <strong>${answered ? "پاسخ داده‌شده" : escapeHTML(appeal.status || "در انتظار بررسی")}</strong>
+          </p>
+
+          ${
+            answered
+              ? `
+                <div class="teacher-appeal-response">
+                  <strong>پاسخ شما:</strong>
+                  <p>${escapeHTML(appeal.response)}</p>
+                </div>
+              `
+              : `
+                <form class="teacher-appeal-form" data-appeal-id="${escapeHTML(appeal.id)}">
+                  <label>پاسخ به اعتراض</label>
+                  <textarea name="response" rows="3" required placeholder="پاسخ خود را بنویسید..."></textarea>
+                  <button type="submit">ثبت پاسخ</button>
+                </form>
+              `
+          }
+        </div>
+      `;
+    })
+    .join("");
+}
+
+function saveTeacherAppealResponse(event) {
+  const form = event.target.closest(".teacher-appeal-form");
+
+  if (!form) return;
+
+  event.preventDefault();
+
+  const appealId = form.dataset.appealId;
+  const response = form.elements.response.value.trim();
+
+  if (!response) {
+    alert("لطفاً پاسخ اعتراض را وارد کنید.");
+    return;
+  }
+
+  const appeals = getStorageData("gradeAppeals");
+  const index = appeals.findIndex(
+    (appeal) => String(appeal.id) === String(appealId),
+  );
+
+  if (index === -1) {
+    alert("اعتراض موردنظر پیدا نشد.");
+    return;
+  }
+
+  // بررسی مجدد مالکیت کلاس توسط استاد
+  const appeal = appeals[index];
+  const grade = getStorageData("grades").find(
+    (item) => String(item.id) === String(appeal.gradeId),
+  );
+
+  const courseId = grade?.courseId ?? appeal.courseId;
+
+  if (
+    !getMyCourses().some((course) => String(course.id) === String(courseId))
+  ) {
+    alert("شما اجازه پاسخ به این اعتراض را ندارید.");
+    return;
+  }
+
+  if (appeal.response) {
+    alert("برای این اعتراض قبلاً پاسخ ثبت شده است.");
+    return;
+  }
+
+  appeals[index] = {
+    ...appeal,
+    response,
+    status: "پاسخ داده‌شده",
+    respondedAt: new Date().toISOString(),
+    respondedBy: teacherDisplayName,
+  };
+
+  if (!saveData("gradeAppeals", appeals)) return;
+
+  renderTeacherAppeals();
+
+  alert("پاسخ اعتراض با موفقیت ثبت شد.");
+}
 // -------------------------------------
 // 23. Initialize
 // -------------------------------------
@@ -1110,6 +1258,7 @@ function initTeacherPanel() {
   renderAttendanceHistory();
 
   renderTeacherNotifications();
+  renderTeacherAppeals();
 
   setupTeacherEvents();
   setupTeacherNavigation();

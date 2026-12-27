@@ -15,6 +15,17 @@ const totalStudents = document.getElementById("totalStudents");
 const pendingStudents = document.getElementById("pendingStudents");
 const placedStudents = document.getElementById("placedStudents");
 const newStudentBtn = document.getElementById("newStudentBtn");
+const registrationRequestsList = document.getElementById(
+  "registrationRequestsList",
+);
+
+const registrationRequestsEmpty = document.getElementById(
+  "registrationRequestsEmpty",
+);
+
+const registrationRequestCount = document.getElementById(
+  "registrationRequestCount",
+);
 
 // -------------------------------------
 // 2. Current User And Permissions
@@ -29,7 +40,6 @@ try {
 }
 
 const role = currentUser?.role || "";
-
 const canEdit = ["manager", "academic", "reception"].includes(role);
 const canDelete = role === "manager";
 
@@ -60,6 +70,359 @@ function saveStudents() {
     alert("ذخیره اطلاعات انجام نشد.");
     return false;
   }
+}
+
+// -------------------------------------
+// Registration Requests
+// -------------------------------------
+
+function loadRegistrationRequests() {
+  try {
+    const data = JSON.parse(localStorage.getItem("registrationRequests"));
+
+    return Array.isArray(data) ? data : [];
+  } catch (error) {
+    console.error("Error loading registration requests:", error);
+    return [];
+  }
+}
+
+function saveRegistrationRequests(requests) {
+  try {
+    localStorage.setItem("registrationRequests", JSON.stringify(requests));
+
+    return true;
+  } catch (error) {
+    console.error("Error saving registration requests:", error);
+    alert("ذخیره درخواست‌ها انجام نشد.");
+    return false;
+  }
+}
+
+function generateUniqueFileNumber() {
+  const numbers = students
+    .map((student) => Number(normalizeDigits(student.fileNumber)))
+    .filter((number) => Number.isFinite(number));
+
+  return Math.max(1000, ...numbers) + 1;
+}
+
+function renderRegistrationRequests() {
+  if (!registrationRequestsList) return;
+
+  if (!canManageRegistrationRequests) {
+    const section = registrationRequestsList.closest(".content-section");
+
+    if (section) section.style.display = "none";
+    return;
+  }
+
+  const requests = loadRegistrationRequests();
+
+  const pendingCount = requests.filter(
+    (request) => request.status === "در انتظار بررسی",
+  ).length;
+
+  if (registrationRequestCount) {
+    registrationRequestCount.textContent = `${pendingCount.toLocaleString("fa-IR")} درخواست در انتظار بررسی`;
+  }
+
+  registrationRequestsList.innerHTML = "";
+
+  if (requests.length === 0) {
+    if (registrationRequestsEmpty) {
+      registrationRequestsEmpty.style.display = "block";
+    }
+
+    return;
+  }
+
+  if (registrationRequestsEmpty) {
+    registrationRequestsEmpty.style.display = "none";
+  }
+
+  requests
+    .slice()
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+    .forEach((request) => {
+      const row = document.createElement("tr");
+
+      const fullName =
+        `${request.firstName || ""} ${request.lastName || ""}`.trim();
+
+      const values = [
+        fullName || "-",
+        request.nationalId || "-",
+        request.phone || "-",
+        request.createdAt
+          ? new Date(request.createdAt).toLocaleDateString("fa-IR")
+          : "-",
+      ];
+
+      values.forEach((value) => {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.appendChild(cell);
+      });
+
+      const statusCell = document.createElement("td");
+      const statusBadge = document.createElement("span");
+
+      statusBadge.className =
+        request.status === "در انتظار بررسی"
+          ? "status pending-status"
+          : "status";
+
+      statusBadge.textContent = request.status || "نامشخص";
+      statusCell.appendChild(statusBadge);
+      row.appendChild(statusCell);
+
+      const actions = document.createElement("td");
+      actions.className = "student-actions";
+
+      const viewButton = document.createElement("button");
+      viewButton.type = "button";
+      viewButton.className = "view-btn";
+      viewButton.textContent = "مشاهده";
+
+      viewButton.addEventListener("click", () => {
+        showRegistrationRequest(request);
+      });
+
+      actions.appendChild(viewButton);
+
+      if (request.status === "در انتظار بررسی") {
+        const approveButton = document.createElement("button");
+        approveButton.type = "button";
+        approveButton.className = "edit-btn";
+        approveButton.textContent = "تأیید";
+
+        approveButton.addEventListener("click", () => {
+          approveRegistrationRequest(request.id);
+        });
+
+        const rejectButton = document.createElement("button");
+        rejectButton.type = "button";
+        rejectButton.className = "delete-btn";
+        rejectButton.textContent = "رد درخواست";
+
+        rejectButton.addEventListener("click", () => {
+          rejectRegistrationRequest(request.id);
+        });
+
+        actions.appendChild(approveButton);
+        actions.appendChild(rejectButton);
+      }
+
+      row.appendChild(actions);
+      registrationRequestsList.appendChild(row);
+    });
+}
+
+// -------------------------------------
+// View Registration Request
+// -------------------------------------
+
+function showRegistrationRequest(request) {
+  const details = `
+اطلاعات درخواست ثبت‌نام
+
+نام: ${request.firstName || "-"}
+نام خانوادگی: ${request.lastName || "-"}
+نام پدر: ${request.fatherName || "-"}
+کد ملی: ${request.nationalId || "-"}
+شماره تماس: ${request.phone || "-"}
+تاریخ تولد: ${request.birthDate || "-"}
+محل تولد: ${request.birthPlace || "-"}
+شماره شناسنامه: ${request.idNumber || "-"}
+رشته تحصیلی: ${request.fieldOfStudy || "-"}
+آدرس: ${request.address || "-"}
+
+وضعیت: ${request.status || "-"}
+تاریخ درخواست: ${
+    request.createdAt
+      ? new Date(request.createdAt).toLocaleString("fa-IR")
+      : "-"
+  }
+
+${request.rejectionReason ? `دلیل رد: ${request.rejectionReason}` : ""}
+`;
+
+  alert(details);
+}
+const canManageRegistrationRequests = ["manager", "reception"].includes(role);
+// -------------------------------------
+// Approve Registration Request
+// -------------------------------------
+
+function approveRegistrationRequest(requestId) {
+  if (!canManageRegistrationRequests) {
+    alert("شما اجازه تأیید درخواست ثبت‌نام را ندارید.");
+    return;
+  }
+
+  let requests = loadRegistrationRequests();
+
+  const request = requests.find(
+    (item) => String(item.id) === String(requestId),
+  );
+
+  if (!request || request.status !== "در انتظار بررسی") {
+    alert("این درخواست قبلاً بررسی شده یا وجود ندارد.");
+    return;
+  }
+
+  students = loadStudents();
+
+  const normalizedNationalId = normalizeDigits(request.nationalId);
+
+  const duplicate = students.some(
+    (student) => normalizeDigits(student.nationalId) === normalizedNationalId,
+  );
+
+  if (duplicate) {
+    alert("برای این کد ملی قبلاً پرونده زبان‌آموز تشکیل شده است.");
+    return;
+  }
+
+  const confirmed = confirm(
+    `آیا درخواست ${request.firstName} ${request.lastName} تأیید شود؟`,
+  );
+
+  if (!confirmed) return;
+
+  const fileNumber = generateUniqueFileNumber();
+  const studentId = generateStudentId();
+
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+
+  const randomValues = new Uint32Array(10);
+  crypto.getRandomValues(randomValues);
+
+  const password = Array.from(
+    randomValues,
+    (value) => chars[value % chars.length],
+  ).join("");
+
+  const username = `student-${fileNumber}`;
+
+  const newStudent = {
+    id: studentId,
+    fileNumber,
+    loginUsername: username,
+    loginPassword: password,
+
+    firstName: request.firstName || "",
+    lastName: request.lastName || "",
+    fatherName: request.fatherName || "",
+    nationalId: normalizedNationalId,
+    phone: normalizeDigits(request.phone || ""),
+    birthDate: request.birthDate || "",
+    address: request.address || "",
+    birthPlace: request.birthPlace || "",
+    idNumber: request.idNumber || "",
+    fieldOfStudy: request.fieldOfStudy || "",
+
+    level: "تعیین‌نشده",
+    status: "در انتظار تعیین سطح",
+    registrationStatus: "تأییدشده",
+
+    createdAt: new Date().toISOString(),
+    approvedAt: new Date().toISOString(),
+  };
+
+  const previousStudents = [...students];
+  const previousRequests = [...requests];
+
+  students.push(newStudent);
+
+  if (!saveStudents()) {
+    students = previousStudents;
+    return;
+  }
+
+  requests = requests.map((item) =>
+    String(item.id) === String(requestId)
+      ? {
+          ...item,
+          status: "تأییدشده",
+          reviewedAt: new Date().toISOString(),
+          reviewedBy: currentUser?.username || currentUser?.role || "reception",
+          studentId,
+          fileNumber,
+        }
+      : item,
+  );
+
+  if (!saveRegistrationRequests(requests)) {
+    students = previousStudents;
+    saveStudents();
+    requests = previousRequests;
+    return;
+  }
+
+  renderStudents();
+  renderRegistrationRequests();
+
+  alert(
+    `درخواست با موفقیت تأیید شد.
+
+نام: ${newStudent.firstName} ${newStudent.lastName}
+شماره پرونده: ${fileNumber}
+نام کاربری: ${username}
+رمز عبور: ${password}
+
+این اطلاعات را در اختیار زبان‌آموز قرار دهید.`,
+  );
+}
+
+// -------------------------------------
+// Reject Registration Request
+// -------------------------------------
+
+function rejectRegistrationRequest(requestId) {
+  if (!canManageRegistrationRequests) {
+    alert("شما اجازه رد درخواست ثبت‌نام را ندارید.");
+    return;
+  }
+
+  const requests = loadRegistrationRequests();
+
+  const request = requests.find(
+    (item) => String(item.id) === String(requestId),
+  );
+
+  if (!request || request.status !== "در انتظار بررسی") {
+    alert("این درخواست قبلاً بررسی شده یا وجود ندارد.");
+    return;
+  }
+
+  const reason = prompt("دلیل رد درخواست را وارد کنید:");
+
+  if (reason === null) return;
+
+  if (!reason.trim()) {
+    alert("لطفاً دلیل رد درخواست را وارد کنید.");
+    return;
+  }
+
+  const updatedRequests = requests.map((item) =>
+    String(item.id) === String(requestId)
+      ? {
+          ...item,
+          status: "ردشده",
+          rejectionReason: reason.trim(),
+          reviewedAt: new Date().toISOString(),
+          reviewedBy: currentUser?.username || currentUser?.role || "reception",
+        }
+      : item,
+  );
+
+  if (!saveRegistrationRequests(updatedRequests)) return;
+
+  renderRegistrationRequests();
+
+  alert("درخواست ثبت‌نام رد شد.");
 }
 
 // -------------------------------------
@@ -546,6 +909,336 @@ function deleteStudent(fileNumber) {
 }
 
 // -------------------------------------
+// 12. Online Registration Requests
+// -------------------------------------
+
+function loadRegistrationRequests() {
+  try {
+    const data = JSON.parse(localStorage.getItem("registrationRequests"));
+    return Array.isArray(data) ? data : [];
+  } catch (error) {
+    console.error("Error loading registration requests:", error);
+    return [];
+  }
+}
+
+function saveRegistrationRequests(requests) {
+  try {
+    localStorage.setItem("registrationRequests", JSON.stringify(requests));
+    return true;
+  } catch (error) {
+    console.error("Error saving registration requests:", error);
+    alert("ذخیره درخواست‌ها انجام نشد.");
+    return false;
+  }
+}
+
+function getCurrentReviewerName() {
+  return (
+    currentUser?.name ||
+    currentUser?.fullName ||
+    currentUser?.username ||
+    "مدیر آموزشگاه"
+  );
+}
+
+function formatRequestDate(value) {
+  if (!value) return "-";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "-";
+
+  return date.toLocaleDateString("fa-IR");
+}
+
+function renderRegistrationRequests() {
+  if (!registrationRequestsList) return;
+
+  if (!canManageRegistrationRequests) {
+    const section = registrationRequestsList.closest(".content-section");
+
+    if (section) section.style.display = "none";
+    return;
+  }
+
+  const requests = loadRegistrationRequests();
+
+  registrationRequestsList.innerHTML = "";
+
+  const pendingCount = requests.filter(
+    (request) => (request.status || "در انتظار بررسی") === "در انتظار بررسی",
+  ).length;
+
+  if (registrationRequestCount) {
+    registrationRequestCount.textContent = `${pendingCount.toLocaleString("fa-IR")} درخواست در انتظار بررسی`;
+  }
+
+  if (requests.length === 0) {
+    if (registrationRequestsEmpty) {
+      registrationRequestsEmpty.style.display = "block";
+    }
+    return;
+  }
+
+  if (registrationRequestsEmpty) {
+    registrationRequestsEmpty.style.display = "none";
+  }
+
+  requests
+    .slice()
+    .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
+    .forEach((request) => {
+      const row = document.createElement("tr");
+
+      const fullName =
+        `${request.firstName || ""} ${request.lastName || ""}`.trim() ||
+        "بدون نام";
+
+      const values = [
+        fullName,
+        request.nationalId || "-",
+        request.phone || "-",
+        formatRequestDate(request.createdAt),
+      ];
+
+      values.forEach((value) => {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.appendChild(cell);
+      });
+
+      // Request status
+      const statusCell = document.createElement("td");
+      const statusBadge = document.createElement("span");
+
+      const status = request.status || "در انتظار بررسی";
+
+      statusBadge.className =
+        status === "در انتظار بررسی" ? "status pending-status" : "status";
+
+      statusBadge.textContent = status;
+      statusCell.appendChild(statusBadge);
+      row.appendChild(statusCell);
+
+      // Actions
+      const actionsCell = document.createElement("td");
+      actionsCell.className = "student-actions";
+
+      const viewButton = document.createElement("button");
+      viewButton.type = "button";
+      viewButton.className = "view-btn";
+      viewButton.textContent = "مشاهده";
+
+      viewButton.addEventListener("click", () => {
+        const details = [
+          `نام: ${fullName}`,
+          `نام پدر: ${request.fatherName || "-"}`,
+          `کد ملی: ${request.nationalId || "-"}`,
+          `شماره تماس: ${request.phone || "-"}`,
+          `تاریخ تولد: ${request.birthDate || "-"}`,
+          `محل تولد: ${request.birthPlace || "-"}`,
+          `شماره شناسنامه: ${request.idNumber || "-"}`,
+          `رشته تحصیلی: ${request.fieldOfStudy || "-"}`,
+          `آدرس: ${request.address || "-"}`,
+          `تاریخ درخواست: ${formatRequestDate(request.createdAt)}`,
+          `وضعیت: ${status}`,
+          request.rejectionReason ? `دلیل رد: ${request.rejectionReason}` : "",
+        ].filter(Boolean);
+
+        alert(details.join("\n"));
+      });
+
+      actionsCell.appendChild(viewButton);
+
+      if (status === "در انتظار بررسی") {
+        const approveButton = document.createElement("button");
+        approveButton.type = "button";
+        approveButton.className = "edit-btn";
+        approveButton.textContent = "تأیید";
+
+        approveButton.addEventListener("click", () => {
+          approveRegistrationRequest(request.id);
+        });
+
+        actionsCell.appendChild(approveButton);
+
+        const rejectButton = document.createElement("button");
+        rejectButton.type = "button";
+        rejectButton.className = "delete-btn";
+        rejectButton.textContent = "رد درخواست";
+
+        rejectButton.addEventListener("click", () => {
+          rejectRegistrationRequest(request.id);
+        });
+
+        actionsCell.appendChild(rejectButton);
+      }
+
+      row.appendChild(actionsCell);
+      registrationRequestsList.appendChild(row);
+    });
+}
+
+// Approve a registration request
+function approveRegistrationRequest(requestId) {
+  if (!canManageRegistrationRequests) {
+    alert("شما اجازه تأیید درخواست ثبت‌نام را ندارید.");
+    return;
+  }
+
+  const requests = loadRegistrationRequests();
+
+  const request = requests.find(
+    (item) => String(item.id) === String(requestId),
+  );
+
+  if (!request || (request.status || "در انتظار بررسی") !== "در انتظار بررسی") {
+    alert("این درخواست پیدا نشد یا قبلاً بررسی شده است.");
+    renderRegistrationRequests();
+    return;
+  }
+
+  if (
+    !confirm("آیا از تأیید این درخواست و ایجاد پرونده زبان‌آموز مطمئن هستید؟")
+  ) {
+    return;
+  }
+
+  students = loadStudents();
+
+  const nationalId = normalizeDigits(request.nationalId || "").trim();
+
+  if (
+    nationalId &&
+    students.some(
+      (student) =>
+        normalizeDigits(student.nationalId || "").trim() === nationalId,
+    )
+  ) {
+    alert("برای این کد ملی قبلاً پرونده زبان‌آموز ایجاد شده است.");
+    return;
+  }
+
+  const fileNumbers = students
+    .map((student) => Number(normalizeDigits(student.fileNumber || "")))
+    .filter((number) => Number.isFinite(number));
+
+  const nextFileNumber = Math.max(999, ...fileNumbers) + 1;
+
+  const newStudent = {
+    id: generateStudentId(),
+    fileNumber: nextFileNumber,
+    firstName: request.firstName || "",
+    lastName: request.lastName || "",
+    fatherName: request.fatherName || "",
+    nationalId,
+    phone: normalizeDigits(request.phone || ""),
+    birthDate: request.birthDate || "",
+    address: request.address || "",
+    birthPlace: request.birthPlace || "",
+    idNumber: request.idNumber || "",
+    fieldOfStudy: request.fieldOfStudy || "",
+    photoName: request.photoName || "",
+    level: "تعیین‌نشده",
+    status: "در انتظار تعیین سطح",
+    registrationStatus: "تأییدشده",
+    loginUsername: "",
+    loginPassword: generateStudentPassword(),
+    createdAt: request.createdAt || new Date().toISOString(),
+    approvedAt: new Date().toISOString(),
+  };
+
+  newStudent.loginUsername = generateStudentUsername(
+    nextFileNumber,
+    newStudent,
+  );
+
+  const previousStudents = students;
+  const previousRequests = requests;
+
+  students = [...students, newStudent];
+
+  request.status = "تأییدشده";
+  request.reviewedAt = new Date().toISOString();
+  request.reviewedBy = getCurrentReviewerName();
+  request.studentId = newStudent.id;
+  request.fileNumber = newStudent.fileNumber;
+
+  // Save the student first, then the updated request.
+  if (!saveStudents()) {
+    students = previousStudents;
+    return;
+  }
+
+  if (!saveRegistrationRequests(requests)) {
+    // Roll back the student record if the request update fails.
+    students = previousStudents;
+
+    try {
+      localStorage.setItem("students", JSON.stringify(previousStudents));
+    } catch (error) {
+      console.error("Could not roll back student data:", error);
+      alert("خطا در بازگردانی اطلاعات. لطفاً اطلاعات را بررسی کنید.");
+    }
+
+    return;
+  }
+
+  renderStudents();
+  renderRegistrationRequests();
+
+  alert(
+    `درخواست با موفقیت تأیید شد.\n\n` +
+      `نام: ${getFullName(newStudent)}\n` +
+      `شماره پرونده: ${newStudent.fileNumber}\n` +
+      `نام کاربری: ${newStudent.loginUsername}\n` +
+      `رمز عبور: ${newStudent.loginPassword}\n\n` +
+      `این اطلاعات را در اختیار زبان‌آموز قرار دهید.`,
+  );
+}
+
+// Reject a registration request
+function rejectRegistrationRequest(requestId) {
+  if (!canManageRegistrationRequests) {
+    alert("شما اجازه رد درخواست ثبت‌نام را ندارید.");
+    return;
+  }
+
+  const requests = loadRegistrationRequests();
+
+  const request = requests.find(
+    (item) => String(item.id) === String(requestId),
+  );
+
+  if (!request || (request.status || "در انتظار بررسی") !== "در انتظار بررسی") {
+    alert("این درخواست پیدا نشد یا قبلاً بررسی شده است.");
+    renderRegistrationRequests();
+    return;
+  }
+
+  const reason = prompt("دلیل رد درخواست را وارد کنید:");
+
+  if (reason === null) return;
+
+  if (!reason.trim()) {
+    alert("برای رد درخواست، واردکردن دلیل الزامی است.");
+    return;
+  }
+
+  request.status = "ردشده";
+  request.rejectionReason = reason.trim();
+  request.reviewedAt = new Date().toISOString();
+  request.reviewedBy = getCurrentReviewerName();
+
+  if (!saveRegistrationRequests(requests)) return;
+
+  renderRegistrationRequests();
+
+  alert("درخواست ثبت‌نام رد شد.");
+}
+
+// -------------------------------------
 // 13. New Student Button
 // -------------------------------------
 
@@ -567,15 +1260,20 @@ searchInput?.addEventListener("input", renderStudents);
 statusFilter?.addEventListener("change", renderStudents);
 
 window.addEventListener("storage", (event) => {
-  if (event.key === "students" || event.key === null) {
+  if (
+    event.key === "students" ||
+    event.key === "registrationRequests" ||
+    event.key === null
+  ) {
     students = loadStudents();
     renderStudents();
+    renderRegistrationRequests();
   }
 });
-
 // -------------------------------------
 // 15. Initial Setup
 // -------------------------------------
 
 ensureStudentAccounts();
 renderStudents();
+renderRegistrationRequests();
